@@ -152,7 +152,8 @@ final class Precios_Al_Dia_Installments {
 			return $html;
 		}
 		$text = self::text_for( $product, $settings );
-		return '' === $text ? $html : $html . '<br /><small class="precios-al-dia-installments">' . $text . '</small>';
+		// display:block además del <br>: el bloque de precio de WooCommerce oculta los <br> en los temas de bloques.
+		return '' === $text ? $html : $html . '<br /><small class="precios-al-dia-installments" style="display:block">' . $text . '</small>';
 	}
 
 	/**
