@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PiezaLabs USD to Peso Price Updates for WooCommerce
  * Description:       Updates the peso prices of your products every day from a base price in US dollars, using the Argentine official, MEP or blue dollar rate. Includes preview, margin, rounding and protection against bad data.
- * Version:           1.0.2
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -11,14 +11,14 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       piezalabs-usd-peso-price-updates
  * WC requires at least: 8.0
- * WC tested up to:   11.3
+ * WC tested up to:   11.4
  *
  * @package PreciosAlDia
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PRECIOS_AL_DIA_VERSION', '1.0.2' );
+define( 'PRECIOS_AL_DIA_VERSION', '1.1.0' );
 define( 'PRECIOS_AL_DIA_FILE', __FILE__ );
 define( 'PRECIOS_AL_DIA_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -32,6 +32,7 @@ require_once PRECIOS_AL_DIA_DIR . 'includes/class-precios-al-dia-lock.php';
 require_once PRECIOS_AL_DIA_DIR . 'includes/class-precios-al-dia-updater.php';
 require_once PRECIOS_AL_DIA_DIR . 'includes/class-precios-al-dia-cron.php';
 require_once PRECIOS_AL_DIA_DIR . 'includes/class-precios-al-dia-product-fields.php';
+require_once PRECIOS_AL_DIA_DIR . 'includes/class-precios-al-dia-installments.php';
 require_once PRECIOS_AL_DIA_DIR . 'includes/class-precios-al-dia-admin.php';
 
 /**
@@ -79,6 +80,7 @@ function precios_al_dia_bootstrap() {
 	}
 
 	Precios_Al_Dia_Product_Fields::register_hooks();
+	Precios_Al_Dia_Installments::register_hooks();
 	Precios_Al_Dia_Admin::register_hooks();
 	Precios_Al_Dia_Cron::ensure_schedule();
 }

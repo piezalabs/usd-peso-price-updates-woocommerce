@@ -1,10 +1,10 @@
 === PiezaLabs USD to Peso Price Updates for WooCommerce ===
 Contributors: preciosaldia
-Tags: dollar, prices, woocommerce, inflation, argentina
+Tags: dolar, dolar blue, precios, woocommerce, argentina
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,9 +29,24 @@ The interface is in English and fully translatable; translations are provided th
 * **Simple and variable products**: each variation can have its own USD base price; the variable product price range is synced automatically.
 * **Sale prices**: an existing sale price is scaled by the same ratio as the regular price. If it would end up equal to or higher than the regular price, it is left as is and you get a warning.
 * **Margin and rounding**: margin in % (can be 0 or negative) and rounding to the nearest integer or up to the next multiple of 10, 100 or 1000.
+* **Interest-free installments under the price** (optional): shows, for example, "6 cuotas sin interés de $10.000,00 (CFTEA 0,00 %)" on the product page and, if you want, in product lists. Up to 3 plans, each with its minimum price. It is only text and does not change what is charged.
 * **Only touches what you mark**: products without a USD base price are never modified.
 
 Prices are saved through the WooCommerce product API, so price caches and lookup tables stay in sync. Compatible with WooCommerce High-Performance Order Storage (HPOS).
+
+= Pro add-on =
+
+Everything above is free. A separate paid add-on, [USD to Peso Prices Pro](https://preciosaldia.piezalabs.com/#pro), adds a price history where you can undo the last run, percentage adjustments by category for products priced in pesos, and price endings such as 990.
+
+= En español =
+
+Plugin para tiendas WooCommerce de Argentina que quieren actualizar precios sin hacerlo a mano. Cargás una vez el precio en dólares de cada producto y el plugin calcula el precio en pesos con la cotización del dólar oficial, MEP o blue, una vez por día. Antes de aplicar, la vista previa muestra qué productos suben, cuáles bajan y cuáles no cambian.
+
+¿Tus precios ya están en pesos y querés aumentar un porcentaje, por ejemplo para acompañar la inflación? Eso lo hace el complemento Pro, por categoría, con vista previa, y se puede deshacer la última corrida.
+
+También sirve como calculadora de cuotas: muestra las cuotas sin interés debajo del precio de cada producto. Cargás la cantidad de cuotas y desde qué precio, y el plugin calcula cuánto es cada una, también en productos variables y con precio de oferta.
+
+La pantalla del plugin está en español de Argentina, salvo la sección nueva de cuotas, que por ahora está en inglés. Lo que ve tu cliente sale en español. Podés escribirnos en español en el foro de soporte.
 
 == Installation ==
 
@@ -71,6 +86,10 @@ It only changes products where you entered a USD base price. The automatic daily
 
 No. The store keeps selling in pesos; the dollar is only the basis for the calculation. It is not a multi-currency plugin.
 
+= Can I show interest-free installments under the price? =
+
+Yes, since 1.1.0. Under **WooCommerce > USD to Peso Prices** enter up to 3 plans (number of installments and minimum price) and turn them on. Each product shows the plan with the most installments that its price reaches, for example "6 cuotas sin interés de $10.000,00 (CFTEA 0,00 %)". It works with any product, with or without a USD base price. It is only text: it does not change the price, the cart or the payment, so enter only the interest-free plans your payment provider already offers. If the variations of a product have different prices, the installments appear when the customer chooses one. Installments with interest are not supported.
+
 = What happens when I uninstall the plugin? =
 
 Deleting the plugin from **Plugins** removes its settings, its run history and the **USD base price** you entered in your products. Peso prices stay as they are at that moment. Simply deactivating it deletes nothing (it only stops the automatic update).
@@ -107,6 +126,14 @@ The plugin uses no other external services, does no tracking and loads no remote
 
 == Changelog ==
 
+= 1.1.0 =
+* New: interest-free installments under the price, on the product page and optionally in product lists. Up to 3 plans with a minimum price, with an editable text. Off by default; it does not change prices or what is charged.
+* The plugin screen now confirms that the settings were saved.
+
+= 1.0.3 =
+* The plugin screen now says what the separate Pro add-on does, in one paragraph at the bottom. It is not shown anywhere else in the dashboard, nor when the add-on is active.
+* Tested with WooCommerce 11.4.
+
 = 1.0.2 =
 * New name: PiezaLabs USD to Peso Price Updates for WooCommerce (slug `piezalabs-usd-peso-price-updates`).
 * Translations are no longer bundled: they are loaded from translate.wordpress.org.
@@ -122,6 +149,12 @@ The plugin uses no other external services, does no tracking and loads no remote
 * First release: USD base price for simple products and variations, official/MEP/blue rate from dolarapi.com, margin, rounding, change limit, scaled sale prices, preview, manual and automatic daily update, protection against bad data and clean uninstall.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds optional interest-free installments under the price. No changes in how prices are calculated or updated.
+
+= 1.0.3 =
+No changes in how prices are calculated or updated.
 
 = 1.0.2 =
 New name and slug; translations come from translate.wordpress.org.

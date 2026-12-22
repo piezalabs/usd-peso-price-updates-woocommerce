@@ -15,6 +15,7 @@ function precios_al_dia_uninstall_site() {
 	global $wpdb;
 
 	delete_option( 'precios_al_dia_settings' );
+	delete_option( 'precios_al_dia_installments' );
 	delete_option( 'precios_al_dia_last_run' );
 	delete_option( 'precios_al_dia_last_error' );
 	delete_option( 'precios_al_dia_run_lock' );
