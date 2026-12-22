@@ -470,4 +470,16 @@ final class Precios_Al_Dia_Calculator {
 		}
 		return '' === $frac_part ? $int_part : $int_part . '.' . $frac_part;
 	}
+
+	/**
+	 * Monto de cada cuota sin interés, hacia arriba para no mostrar nunca menos de lo que se paga (100,00 / 3 = 33,34).
+	 *
+	 * @param int $minor Precio en unidades mínimas.
+	 * @param int $count Cantidad de cuotas (1 o más).
+	 * @return int
+	 */
+	public static function installment_minor( $minor, $count ) {
+		$rest = $minor % $count;
+		return intdiv( $minor - $rest, $count ) + ( $rest > 0 ? 1 : 0 );
+	}
 }

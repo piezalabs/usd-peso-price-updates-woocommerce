@@ -12,13 +12,15 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Precios_Al_Dia_Admin {
 
-	const PAGE              = 'precios-al-dia';
-	const OPTION_GROUP      = 'precios_al_dia';
-	const CAPABILITY        = 'manage_woocommerce';
-	const PREVIEW_TRANSIENT = 'precios_al_dia_preview_';
-	const NOTICE_TRANSIENT  = 'precios_al_dia_notice_';
-	const PREVIEW_TTL       = 900;
-	const PREVIEW_MAX_ROWS  = 300;
+	const PAGE               = 'precios-al-dia';
+	const PRO_URL            = 'https://preciosaldia.piezalabs.com/#pro';
+	const OPTION_GROUP       = 'precios_al_dia';
+	const INSTALLMENTS_GROUP = 'precios_al_dia_installments';
+	const CAPABILITY         = 'manage_woocommerce';
+	const PREVIEW_TRANSIENT  = 'precios_al_dia_preview_';
+	const NOTICE_TRANSIENT   = 'precios_al_dia_notice_';
+	const PREVIEW_TTL        = 900;
+	const PREVIEW_MAX_ROWS   = 300;
 
 	/**
 	 * Engancha menú, ajustes y acciones.
@@ -27,6 +29,7 @@ final class Precios_Al_Dia_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
 		add_filter( 'option_page_capability_' . self::OPTION_GROUP, array( __CLASS__, 'settings_capability' ) );
+		add_filter( 'option_page_capability_' . self::INSTALLMENTS_GROUP, array( __CLASS__, 'settings_capability' ) );
 		add_action( 'admin_post_precios_al_dia_preview', array( __CLASS__, 'handle_preview' ) );
 		add_action( 'admin_post_precios_al_dia_apply_preview', array( __CLASS__, 'handle_apply_preview' ) );
 		add_action( 'admin_post_precios_al_dia_update_now', array( __CLASS__, 'handle_update_now' ) );
@@ -58,6 +61,16 @@ final class Precios_Al_Dia_Admin {
 				'type'              => 'array',
 				'sanitize_callback' => array( 'Precios_Al_Dia_Settings', 'sanitize' ),
 				'default'           => Precios_Al_Dia_Settings::defaults(),
+				'show_in_rest'      => false,
+			)
+		);
+		register_setting(
+			self::INSTALLMENTS_GROUP,
+			Precios_Al_Dia_Installments::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( 'Precios_Al_Dia_Installments', 'sanitize' ),
+				'default'           => Precios_Al_Dia_Installments::defaults(),
 				'show_in_rest'      => false,
 			)
 		);
@@ -337,12 +350,16 @@ final class Precios_Al_Dia_Admin {
 		echo '<h1>' . esc_html__( 'PiezaLabs USD to Peso Price Updates', 'piezalabs-usd-peso-price-updates' ) . '</h1>';
 		echo '<p>' . esc_html__( 'Updates the regular price in pesos of products and variations that have a "USD base price", using the selling rate published by dolarapi.com. If the rate cannot be fetched or is outdated, no price is touched.', 'piezalabs-usd-peso-price-updates' ) . '</p>';
 
+		settings_errors( 'general' ); // "Ajustes guardados".
 		settings_errors( Precios_Al_Dia_Settings::OPTION );
+		settings_errors( Precios_Al_Dia_Installments::OPTION );
 		self::render_notice();
 		self::render_settings_form( $settings );
 		self::render_actions();
 		self::render_preview();
 		self::render_status();
+		self::render_installments_form( Precios_Al_Dia_Installments::get() );
+		self::render_pro_info();
 		echo '</div>';
 	}
 
@@ -572,5 +589,65 @@ final class Precios_Al_Dia_Admin {
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
+	}
+
+	/**
+	 * Formulario de las cuotas sin interés.
+	 *
+	 * @param array $settings Ajustes de cuotas.
+	 */
+	private static function render_installments_form( array $settings ) {
+		$name    = Precios_Al_Dia_Installments::OPTION;
+		$example = number_format( 50000, 0, wc_get_price_decimal_separator(), wc_get_price_thousand_separator() );
+		echo '<h2 id="precios-al-dia-installments">' . esc_html__( 'Interest-free installments next to the price', 'piezalabs-usd-peso-price-updates' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Shows the amount of each installment under the price. It is only text: it does not change prices, the cart or what is charged. Enter only the interest-free plans that your payment provider already offers in your store.', 'piezalabs-usd-peso-price-updates' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+		settings_fields( self::INSTALLMENTS_GROUP );
+		echo '<table class="form-table" role="presentation"><tbody>';
+
+		echo '<tr><th scope="row">' . esc_html__( 'Show installments', 'piezalabs-usd-peso-price-updates' ) . '</th><td>';
+		echo '<label><input type="checkbox" name="' . esc_attr( $name ) . '[enabled]" value="yes"' . checked( $settings['enabled'], 'yes', false ) . ' /> ';
+		echo esc_html__( 'Show interest-free installments in the store', 'piezalabs-usd-peso-price-updates' ) . '</label></td></tr>';
+
+		echo '<tr><th scope="row">' . esc_html__( 'Plans', 'piezalabs-usd-peso-price-updates' ) . '</th><td>';
+		for ( $i = 0; $i < Precios_Al_Dia_Installments::MAX_PLANS; $i++ ) {
+			$plan = isset( $settings['plans'][ $i ] ) ? $settings['plans'][ $i ] : array(
+				'count' => '',
+				'min'   => '',
+			);
+			$row  = $name . '[plans][' . $i . ']';
+			echo '<p><label>' . esc_html__( 'Installments', 'piezalabs-usd-peso-price-updates' ) . ' <input type="number" min="2" max="24" class="small-text" name="' . esc_attr( $row ) . '[count]" value="' . esc_attr( $plan['count'] ) . '" /></label> ';
+			echo '<label>' . esc_html__( 'for prices from', 'piezalabs-usd-peso-price-updates' ) . ' <input type="text" inputmode="decimal" class="regular-text" style="width:10em;" name="' . esc_attr( $row ) . '[min_input]" value="' . esc_attr( wc_format_localized_price( $plan['min'] ) ) . '" placeholder="' . esc_attr( $example ) . '" /></label></p>';
+		}
+		echo '<p class="description">' . esc_html__( 'Each product shows only the plan with the most installments that its price reaches. Leave a row empty if you do not need it.', 'piezalabs-usd-peso-price-updates' ) . ' ';
+		/* translators: %s: número de ejemplo con los separadores de la tienda. */
+		echo esc_html( sprintf( __( 'Write prices with the separators of your store: fifty thousand is %s.', 'piezalabs-usd-peso-price-updates' ), $example ) ) . '</p></td></tr>';
+
+		echo '<tr><th scope="row"><label for="precios-al-dia-installments-where">' . esc_html__( 'Where', 'piezalabs-usd-peso-price-updates' ) . '</label></th><td>';
+		echo '<select id="precios-al-dia-installments-where" name="' . esc_attr( $name ) . '[where]">';
+		echo '<option value="product"' . selected( $settings['where'], 'product', false ) . '>' . esc_html__( 'Only on the product page', 'piezalabs-usd-peso-price-updates' ) . '</option>';
+		echo '<option value="everywhere"' . selected( $settings['where'], 'everywhere', false ) . '>' . esc_html__( 'Product page and product lists', 'piezalabs-usd-peso-price-updates' ) . '</option>';
+		echo '</select><p class="description">' . esc_html__( 'If the variations of a product have different prices, the installments appear when the customer chooses one.', 'piezalabs-usd-peso-price-updates' ) . '</p></td></tr>';
+
+		echo '<tr><th scope="row"><label for="precios-al-dia-installments-text">' . esc_html__( 'Text', 'piezalabs-usd-peso-price-updates' ) . '</label></th><td>';
+		echo '<input type="text" class="large-text" id="precios-al-dia-installments-text" name="' . esc_attr( $name ) . '[text]" value="' . esc_attr( '' === $settings['text'] ? Precios_Al_Dia_Installments::default_text() : $settings['text'] ) . '" />';
+		echo '<p class="description">' . esc_html__( '{installments} is the number of installments and {amount} the amount of each one. In Argentina, prices shown in installments must also state the total financial cost (CFTEA). Leave it empty to go back to the default text.', 'piezalabs-usd-peso-price-updates' ) . '</p></td></tr>';
+
+		echo '</tbody></table>';
+		submit_button( __( 'Save installments', 'piezalabs-usd-peso-price-updates' ) );
+		echo '</form>';
+	}
+
+	/**
+	 * Qué suma el complemento Pro: un párrafo al pie de esta pantalla, sin avisos en el resto del panel (Guideline 11).
+	 * No se muestra si el Pro ya está activo.
+	 */
+	private static function render_pro_info() {
+		if ( defined( 'PRECIOS_AL_DIA_PRO_VERSION' ) ) {
+			return;
+		}
+		echo '<h2>' . esc_html__( 'Pro add-on', 'piezalabs-usd-peso-price-updates' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Sold separately. It adds a price history where you can undo the last run, percentage adjustments by category for products priced in pesos, and price endings such as 990.', 'piezalabs-usd-peso-price-updates' ) . ' ';
+		echo '<a href="' . esc_url( self::PRO_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'See the Pro add-on', 'piezalabs-usd-peso-price-updates' ) . '</a></p>';
 	}
 }
