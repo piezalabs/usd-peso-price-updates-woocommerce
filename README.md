@@ -4,7 +4,7 @@
 
 - Ficha oficial en wordpress.org: https://wordpress.org/plugins/piezalabs-usd-peso-price-updates/
 - Sitio del proyecto (guías y versión Pro): https://preciosaldia.piezalabs.com/?utm_source=github&utm_medium=referral&utm_campaign=n004
-- Este repositorio tiene el código del plugin gratis tal como está publicado en wordpress.org (versión 1.0.2).
+- Este repositorio tiene el código del plugin gratis tal como está publicado en wordpress.org (versión 1.1.0).
 
 ## Qué hace
 
@@ -19,6 +19,7 @@ precio = precio base USD × cotización × (1 + margen / 100)   → y después e
 - **Protección ante datos malos**: si dolarapi.com no responde, devuelve un error, un valor inválido o una cotización de hace más de 4 días, **no cambia ningún precio**. Si algo falla a mitad de camino, revierte los productos ya cambiados en esa corrida.
 - **Límite de cambio**: si un precio subiría o bajaría más que el porcentaje que fijes (30 % por defecto), ese producto queda sin tocar y se informa.
 - **Productos simples y variables**, precios de oferta escalados con la misma proporción, margen en % y redondeo al entero o a múltiplos de 10, 100 o 1000.
+- **Cuotas sin interés en la ficha del producto** (desde la 1.1.0, apagado por defecto): muestra bajo el precio, por ejemplo, «6 cuotas sin interés de $ X (CFTEA 0,00 %)», con hasta 3 planes y un precio mínimo para cada uno. Es sólo texto: no cambia el precio ni el cobro, y las cuotas las tiene que ofrecer tu medio de pago.
 - **Sólo toca lo que marcás**: un producto sin precio base en USD nunca se modifica. Compatible con HPOS.
 
 La tienda sigue vendiendo en pesos: el dólar es sólo la base del cálculo (no es un plugin multimoneda).
