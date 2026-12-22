@@ -4,7 +4,7 @@
 
 - Ficha oficial en wordpress.org: https://wordpress.org/plugins/piezalabs-usd-peso-price-updates/
 - Sitio del proyecto (guías y versión Pro): https://preciosaldia.piezalabs.com/?utm_source=github&utm_medium=referral&utm_campaign=n004
-- Este repositorio tiene el código del plugin gratis tal como está publicado en wordpress.org (versión 1.1.0).
+- Este repositorio tiene el código del plugin gratis tal como está publicado en wordpress.org (versión 1.1.1).
 
 ## Qué hace
 
