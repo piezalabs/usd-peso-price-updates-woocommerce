@@ -4,7 +4,7 @@ Tags: dolar, dolar blue, precios, woocommerce, argentina
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,8 @@ Use the plugin's support forum on wordpress.org or write to preciosaldia@piezala
 3. "USD base price" field in the General tab of a simple product, next to the regular and sale prices.
 4. "USD base price" field in each variation of a variable product.
 5. After applying: summary notice, next automatic update and last result, listing the product that was blocked by the change limit.
+6. Installments settings: up to 3 plans, each with its minimum price, where to show them and the text.
+7. What the customer sees: "6 cuotas sin interés de $26.650,00 (CFTEA 0,00 %)" under the price.
 
 == External services ==
 
@@ -125,6 +127,9 @@ This plugin connects to **dolarapi.com** (https://dolarapi.com), a public servic
 The plugin uses no other external services, does no tracking and loads no remote assets.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fix: with block themes such as Twenty Twenty-Five, the installments line was shown next to the price instead of below it.
 
 = 1.1.0 =
 * New: interest-free installments under the price, on the product page and optionally in product lists. Up to 3 plans with a minimum price, with an editable text. Off by default; it does not change prices or what is charged.
@@ -149,6 +154,9 @@ The plugin uses no other external services, does no tracking and loads no remote
 * First release: USD base price for simple products and variations, official/MEP/blue rate from dolarapi.com, margin, rounding, change limit, scaled sale prices, preview, manual and automatic daily update, protection against bad data and clean uninstall.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes the installments line shown next to the price in block themes.
 
 = 1.1.0 =
 Adds optional interest-free installments under the price. No changes in how prices are calculated or updated.

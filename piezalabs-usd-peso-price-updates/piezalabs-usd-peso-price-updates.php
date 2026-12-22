@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       PiezaLabs USD to Peso Price Updates for WooCommerce
  * Description:       Updates the peso prices of your products every day from a base price in US dollars, using the Argentine official, MEP or blue dollar rate. Includes preview, margin, rounding and protection against bad data.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PRECIOS_AL_DIA_VERSION', '1.1.0' );
+define( 'PRECIOS_AL_DIA_VERSION', '1.1.1' );
 define( 'PRECIOS_AL_DIA_FILE', __FILE__ );
 define( 'PRECIOS_AL_DIA_DIR', plugin_dir_path( __FILE__ ) );
 
