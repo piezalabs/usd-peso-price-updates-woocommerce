@@ -96,6 +96,12 @@ final class Precios_Al_Dia_Updater {
 	 * @return array Último resultado registrado.
 	 */
 	public static function apply_with_rate( array $rate_info, array $settings, $trigger ) {
+		// La moneda de la tienda pudo cambiar entre la vista previa y "Aplicar estos cambios".
+		try {
+			Precios_Al_Dia_Settings::assert_currency( isset( $rate_info['source'] ) ? $rate_info['source'] : '' );
+		} catch ( Precios_Al_Dia_Source_Exception $e ) {
+			return self::record_error( $e->get_error_code(), $e->get_error_data(), $trigger );
+		}
 		// Bloqueo atómico compartido (botón, vista previa aplicada, cron y complementos): una sola corrida escribe a la vez.
 		$token = Precios_Al_Dia_Lock::acquire();
 		if ( null === $token ) {

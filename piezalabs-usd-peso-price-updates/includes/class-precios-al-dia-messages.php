@@ -20,6 +20,19 @@ final class Precios_Al_Dia_Messages {
 	 * @return string
 	 */
 	public static function source_error( $code, array $data = array() ) {
+		$text = self::source_text( $code, $data );
+		// Los textos nombran dolarapi.com (así ya están traducidos): si la fuente es otra, se cambia el nombre.
+		return isset( $data['service'] ) ? str_replace( 'dolarapi.com', (string) $data['service'], $text ) : $text;
+	}
+
+	/**
+	 * Texto de cada código de error, con dolarapi.com como nombre del servicio.
+	 *
+	 * @param string $code Código.
+	 * @param array  $data Datos extra.
+	 * @return string
+	 */
+	private static function source_text( $code, array $data ) {
 		$house = isset( $data['house'] ) ? (string) $data['house'] : '';
 		switch ( $code ) {
 			case 'timeout':
@@ -36,6 +49,14 @@ final class Precios_Al_Dia_Messages {
 				return __( 'dolarapi.com returned an unexpected format.', 'piezalabs-usd-peso-price-updates' );
 			case 'unknown_source':
 				return __( 'The configured rate source is not valid.', 'piezalabs-usd-peso-price-updates' );
+			case 'currency_mismatch':
+				return sprintf(
+					/* translators: 1: moneda de la cotización elegida, 2: moneda de la tienda, 3: monedas admitidas (códigos ISO). */
+					__( 'The selected exchange rate is in %1$s but your store currency is %2$s. No price is changed until they match: choose the rate for your currency and save (supported: %3$s), or check the currency in WooCommerce > Settings.', 'piezalabs-usd-peso-price-updates' ),
+					isset( $data['expected'] ) ? (string) $data['expected'] : '',
+					isset( $data['store'] ) ? (string) $data['store'] : '',
+					implode( ', ', array_unique( Precios_Al_Dia_Settings::SOURCE_CURRENCIES ) )
+				);
 			case 'missing_house':
 				/* translators: %s: nombre de la cotización en dolarapi.com (oficial, bolsa, blue). */
 				return sprintf( __( 'dolarapi.com does not report the "%s" rate.', 'piezalabs-usd-peso-price-updates' ), $house );
@@ -52,6 +73,8 @@ final class Precios_Al_Dia_Messages {
 					$house,
 					isset( $data['days'] ) ? (int) $data['days'] : 4
 				);
+			case 'not_in_force':
+				return __( 'The TRM for today is not available yet on datos.gov.co. The plugin tries again in the next daily update, or you can click "Update now" later.', 'piezalabs-usd-peso-price-updates' );
 			case 'ambiguous_house':
 				/* translators: %s: nombre de la cotización en dolarapi.com. */
 				return sprintf( __( 'dolarapi.com reports the "%s" rate more than once with different values.', 'piezalabs-usd-peso-price-updates' ), $house );

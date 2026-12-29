@@ -7,6 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// La excepción de moneda lleva un código interno y datos que se traducen y se escapan al mostrarse.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 /**
  * Acceso a los ajustes guardados en la opción precios_al_dia_settings.
  */
@@ -15,18 +18,97 @@ final class Precios_Al_Dia_Settings {
 	const OPTION = 'precios_al_dia_settings';
 
 	/**
+	 * Moneda en la que cotiza cada fuente. El orden importa: la primera de cada moneda es la que viene elegida.
+	 *
+	 * @var array<string,string>
+	 */
+	const SOURCE_CURRENCIES = array(
+		'official' => 'ARS',
+		'mep'      => 'ARS',
+		'blue'     => 'ARS',
+		'uy'       => 'UYU',
+		'uy_ebrou' => 'UYU',
+		'cl'       => 'CLP',
+		'mx'       => 'MXN',
+		'co'       => 'COP',
+		'ph'       => 'PHP',
+	);
+
+	/**
 	 * Valores por defecto.
 	 *
 	 * @return array
 	 */
 	public static function defaults() {
 		return array(
-			'source'      => 'official',
+			'source'      => self::default_source(),
 			'margin'      => '0',
 			'rounding'    => Precios_Al_Dia_Calculator::ROUND_NONE,
 			'max_change'  => '30',
 			'auto_update' => 'yes',
 		);
+	}
+
+	/**
+	 * Moneda guardada de la tienda. Se lee la opción y no get_woocommerce_currency(): los complementos multimoneda
+	 * filtran esa función según el visitante, y la actualización diaria corre dentro de la visita de cualquiera.
+	 *
+	 * @return string
+	 */
+	public static function store_currency() {
+		return (string) get_option( 'woocommerce_currency', '' );
+	}
+
+	/**
+	 * Fuente elegida por defecto según la moneda de la tienda.
+	 *
+	 * @return string
+	 */
+	private static function default_source() {
+		$source = array_search( self::store_currency(), self::SOURCE_CURRENCIES, true );
+		return false === $source ? 'official' : $source;
+	}
+
+	/**
+	 * Corta si la cotización elegida es de otra moneda que la de la tienda.
+	 *
+	 * Hasta 1.1.1 no se miraba la moneda: una tienda en pesos colombianos recibía la cotización argentina.
+	 * Sin moneda guardada no hay con qué comparar y se deja pasar.
+	 *
+	 * @param string $source_key Clave de la fuente. Una clave desconocida no se juzga acá.
+	 * @throws Precios_Al_Dia_Source_Exception Si las monedas no coinciden.
+	 */
+	public static function assert_currency( $source_key ) {
+		if ( ! is_string( $source_key ) || ! isset( self::SOURCE_CURRENCIES[ $source_key ] ) ) {
+			return;
+		}
+		$expected = self::SOURCE_CURRENCIES[ $source_key ];
+		$store    = self::store_currency();
+		if ( $expected === $store || '' === $store ) {
+			return;
+		}
+		throw new Precios_Al_Dia_Source_Exception(
+			'currency_mismatch',
+			array(
+				'expected' => $expected,
+				'store'    => $store,
+			)
+		);
+	}
+
+	/**
+	 * Fuentes que se ofrecen en la pantalla: las de la moneda de la tienda (o todas si no hay ninguna) más la guardada.
+	 *
+	 * @param mixed $current Fuente guardada (puede venir dañada de la base).
+	 * @return array Clave → etiqueta.
+	 */
+	public static function selectable_sources( $current ) {
+		$labels = self::source_labels();
+		$own    = array_intersect_key( $labels, array_intersect( self::SOURCE_CURRENCIES, array( self::store_currency() ) ) );
+		if ( empty( $own ) ) {
+			return $labels;
+		}
+		return is_string( $current ) && isset( $labels[ $current ] ) ? $own + array( $current => $labels[ $current ] ) : $own;
 	}
 
 	/**
@@ -63,6 +145,12 @@ final class Precios_Al_Dia_Settings {
 			'official' => __( 'Official dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
 			'mep'      => __( 'MEP / bolsa dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
 			'blue'     => __( 'Blue dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
+			'uy'       => __( 'Uruguay: dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
+			'uy_ebrou' => __( 'Uruguay: eBROU dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
+			'cl'       => __( 'Chile: dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
+			'mx'       => __( 'Mexico: dollar (selling)', 'piezalabs-usd-peso-price-updates' ),
+			'co'       => __( 'Colombia: TRM (official reference rate)', 'piezalabs-usd-peso-price-updates' ),
+			'ph'       => __( 'Philippines: dollar (average of central bank rates)', 'piezalabs-usd-peso-price-updates' ),
 		);
 	}
 

@@ -189,7 +189,7 @@ final class Precios_Al_Dia_Admin {
 		$text   = sprintf(
 			/* translators: 1: cotización, 2: productos actualizados, 3: sin cambios, 4: bloqueados, 5: salteados. */
 			__( 'Prices updated with the %1$s rate: %2$d changed, %3$d unchanged, %4$d blocked by the limit and %5$d skipped.', 'piezalabs-usd-peso-price-updates' ),
-			self::format_rate( $run['rate'] ),
+			self::format_rate( $run['rate'], isset( $run['source'] ) ? $run['source'] : '' ),
 			$counts['change'],
 			$counts['unchanged'],
 			$counts['blocked'],
@@ -276,11 +276,14 @@ final class Precios_Al_Dia_Admin {
 	/**
 	 * Formatea la cotización con separadores locales.
 	 *
-	 * @param float $rate Cotización.
+	 * @param float $rate   Cotización.
+	 * @param mixed $source Clave de la fuente: el peso filipino no se escribe con "$".
 	 * @return string
 	 */
-	private static function format_rate( $rate ) {
-		return '$ ' . number_format_i18n( (float) $rate, 2 );
+	private static function format_rate( $rate, $source ) {
+		// Hasta 4 decimales, los que usa el cálculo: con el peso mexicano o el uruguayo, el tercero cambia el precio.
+		$decimals = strlen( rtrim( substr( number_format( (float) $rate, 4, '.', '' ), -4 ), '0' ) );
+		return ( 'ph' === $source ? '₱ ' : '$ ' ) . number_format_i18n( (float) $rate, max( 2, $decimals ) );
 	}
 
 	/**
@@ -348,12 +351,13 @@ final class Precios_Al_Dia_Admin {
 		$settings = Precios_Al_Dia_Settings::get();
 		echo '<div class="wrap">';
 		echo '<h1>' . esc_html__( 'PiezaLabs USD to Peso Price Updates', 'piezalabs-usd-peso-price-updates' ) . '</h1>';
-		echo '<p>' . esc_html__( 'Updates the regular price in pesos of products and variations that have a "USD base price", using the selling rate published by dolarapi.com. If the rate cannot be fetched or is outdated, no price is touched.', 'piezalabs-usd-peso-price-updates' ) . '</p>';
+		echo '<p>' . self::source_text( $settings['source'], 'intro' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado en source_text().
 
 		settings_errors( 'general' ); // "Ajustes guardados".
 		settings_errors( Precios_Al_Dia_Settings::OPTION );
 		settings_errors( Precios_Al_Dia_Installments::OPTION );
 		self::render_notice();
+		self::render_currency_warning( $settings['source'] );
 		self::render_settings_form( $settings );
 		self::render_actions();
 		self::render_preview();
@@ -361,6 +365,29 @@ final class Precios_Al_Dia_Admin {
 		self::render_installments_form( Precios_Al_Dia_Installments::get() );
 		self::render_pro_info();
 		echo '</div>';
+	}
+
+	/**
+	 * Texto que explica de dónde sale la cotización elegida, ya escapado.
+	 *
+	 * @param mixed  $source Fuente guardada (puede venir dañada de la base).
+	 * @param string $place  "intro" (arriba de la pantalla) o "help" (debajo del selector).
+	 * @return string
+	 */
+	private static function source_text( $source, $place ) {
+		if ( 'co' === $source ) {
+			return 'intro' === $place
+				? esc_html__( 'Updates the regular price in pesos of products and variations that have a "USD base price", using the official TRM published by datos.gov.co. If the rate cannot be fetched or is outdated, no price is touched.', 'piezalabs-usd-peso-price-updates' )
+				: esc_html__( 'The TRM in force today is used (Superintendencia Financiera de Colombia, published by datos.gov.co).', 'piezalabs-usd-peso-price-updates' ) . ' Fuente: Portal de Datos Abiertos www.datos.gov.co'; // Cita textual que piden sus condiciones de uso.
+		}
+		if ( 'ph' === $source ) {
+			return 'intro' === $place
+				? esc_html__( 'Updates the regular price in pesos of products and variations that have a "USD base price", using the average of central bank reference rates published by frankfurter.dev. If the rate cannot be fetched or is outdated, no price is touched.', 'piezalabs-usd-peso-price-updates' )
+				: esc_html__( 'The average of the reference rates of several central banks is used, including Bangko Sentral ng Pilipinas (published by frankfurter.dev). It is a middle rate: use the margin if you buy dollars at a higher one.', 'piezalabs-usd-peso-price-updates' );
+		}
+		return 'intro' === $place
+			? esc_html__( 'Updates the regular price in pesos of products and variations that have a "USD base price", using the selling rate published by dolarapi.com. If the rate cannot be fetched or is outdated, no price is touched.', 'piezalabs-usd-peso-price-updates' )
+			: esc_html__( 'The selling rate published by dolarapi.com is used.', 'piezalabs-usd-peso-price-updates' );
 	}
 
 	/**
@@ -378,6 +405,19 @@ final class Precios_Al_Dia_Admin {
 	}
 
 	/**
+	 * Avisa, sólo en esta pantalla, si la cotización guardada no es la de la moneda de la tienda.
+	 *
+	 * @param mixed $source Fuente guardada.
+	 */
+	private static function render_currency_warning( $source ) {
+		try {
+			Precios_Al_Dia_Settings::assert_currency( $source );
+		} catch ( Precios_Al_Dia_Source_Exception $e ) {
+			echo '<div class="notice notice-warning"><p>' . esc_html( Precios_Al_Dia_Messages::source_error( $e->get_error_code(), $e->get_error_data() ) ) . '</p></div>';
+		}
+	}
+
+	/**
 	 * Formulario de ajustes.
 	 *
 	 * @param array $settings Ajustes actuales.
@@ -391,10 +431,10 @@ final class Precios_Al_Dia_Admin {
 
 		echo '<tr><th scope="row"><label for="precios-al-dia-source">' . esc_html__( 'Exchange rate', 'piezalabs-usd-peso-price-updates' ) . '</label></th><td>';
 		echo '<select id="precios-al-dia-source" name="' . esc_attr( $name ) . '[source]">';
-		foreach ( Precios_Al_Dia_Settings::source_labels() as $key => $label ) {
+		foreach ( Precios_Al_Dia_Settings::selectable_sources( $settings['source'] ) as $key => $label ) {
 			echo '<option value="' . esc_attr( $key ) . '"' . selected( $settings['source'], $key, false ) . '>' . esc_html( $label ) . '</option>';
 		}
-		echo '</select><p class="description">' . esc_html__( 'The selling rate published by dolarapi.com is used.', 'piezalabs-usd-peso-price-updates' ) . '</p></td></tr>';
+		echo '</select><p class="description">' . self::source_text( $settings['source'], 'help' ) . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado en source_text().
 
 		echo '<tr><th scope="row"><label for="precios-al-dia-margin">' . esc_html__( 'Margin (%)', 'piezalabs-usd-peso-price-updates' ) . '</label></th><td>';
 		echo '<input type="text" inputmode="decimal" class="small-text" id="precios-al-dia-margin" name="' . esc_attr( $name ) . '[margin]" value="' . esc_attr( $settings['margin'] ) . '" />';
@@ -465,7 +505,7 @@ final class Precios_Al_Dia_Admin {
 				/* translators: 1: fuente, 2: cotización, 3: fecha de la cotización, 4: margen, 5: redondeo, 6: límite. */
 				__( 'Rate used: %1$s %2$s (updated on %3$s). Margin: %4$s%%. Rounding: %5$s. Limit: %6$s%%.', 'piezalabs-usd-peso-price-updates' ),
 				isset( $sources[ $rate_info['source'] ] ) ? $sources[ $rate_info['source'] ] : $rate_info['source'],
-				self::format_rate( $rate_info['rate'] ),
+				self::format_rate( $rate_info['rate'], $rate_info['source'] ),
 				self::format_time( $rate_info['updated_ts'] ),
 				$settings['margin'],
 				isset( $roundings[ $settings['rounding'] ] ) ? $roundings[ $settings['rounding'] ] : $settings['rounding'],
@@ -557,7 +597,7 @@ final class Precios_Al_Dia_Admin {
 					__( '%1$s (%2$s): rate %3$s. %4$d changed, %5$d unchanged, %6$d blocked, %7$d skipped.', 'piezalabs-usd-peso-price-updates' ),
 					self::format_time( $run['time'] ),
 					self::trigger_label( $run['trigger'] ),
-					self::format_rate( $run['rate'] ),
+					self::format_rate( $run['rate'], isset( $run['source'] ) ? $run['source'] : '' ),
 					$run['counts']['change'],
 					$run['counts']['unchanged'],
 					$run['counts']['blocked'],

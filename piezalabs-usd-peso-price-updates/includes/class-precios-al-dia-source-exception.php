@@ -14,7 +14,7 @@ class Precios_Al_Dia_Source_Exception extends Exception {
 
 	/**
 	 * Código estable del error (timeout, network, http_status, invalid_json, unexpected_format,
-	 * unknown_source, missing_house, invalid_rate, invalid_date, stale_rate).
+	 * unknown_source, missing_house, invalid_rate, invalid_date, stale_rate, not_in_force).
 	 *
 	 * @var string
 	 */
