@@ -4,7 +4,7 @@ Tags: dolar, dolar blue, precios, bulk price update, argentina
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,11 +12,13 @@ Set a USD base price; peso prices update daily with the dollar rate in Argentina
 
 == Description ==
 
+**En español:** carga tus precios en dólares y el plugin los pasa a pesos cada día (Argentina, Uruguay, Chile, México y Colombia). Más abajo hay un video y la explicación completa en español.
+
 **PiezaLabs USD to Peso Price Updates** is built for WooCommerce stores in Argentina, Uruguay, Chile, Mexico, Colombia and the Philippines that sell dollar-priced goods and today update their peso prices by hand every time the exchange rate moves.
 
 Enter a **base price in USD** once for each product (or each variation) and the plugin calculates the price in your store's pesos (ARS, UYU, CLP, MXN, COP or PHP):
 
-`price = USD base price × exchange rate × (1 + margin / 100)`, then applies the rounding you choose.
+price = USD base price × exchange rate × (1 + margin / 100), then applies the rounding you choose.
 
 The interface is in English and fully translatable; translations are provided through translate.wordpress.org.
 
@@ -154,8 +156,8 @@ Use the plugin's support forum on wordpress.org or write to preciosaldia@piezala
 
 == Screenshots ==
 
-1. Settings (WooCommerce > USD to Peso Prices): exchange rate (official, MEP or blue dollar), margin, rounding, change limit and automatic daily update, plus the Preview and Update now buttons.
-2. Preview before applying: current and new price of each product and variation, the sale price scaled by the same ratio, and a product blocked because the change exceeds the limit.
+1. Preview before applying: current and new price of each product and variation, the sale price scaled by the same ratio, and a product blocked because the change exceeds the limit.
+2. Settings (WooCommerce > USD to Peso Prices): exchange rate (official, MEP or blue dollar), margin, rounding, change limit and automatic daily update, plus the Preview and Update now buttons.
 3. "USD base price" field in the General tab of a simple product, next to the regular and sale prices.
 4. "USD base price" field in each variation of a variable product.
 5. After applying: summary notice, next automatic update and last result, listing the product that was blocked by the change limit.
@@ -187,6 +189,9 @@ This plugin connects to one of three public services, depending on the rate you 
 The plugin uses no other external services, does no tracking and loads no remote assets.
 
 == Changelog ==
+
+= 1.4.1 =
+* Fixed: on phones, the preview table no longer makes the whole screen wider; the table scrolls sideways on its own.
 
 = 1.4.0 =
 * New: Philippines. Stores in Philippine pesos (PHP) can use the average of central bank USD to PHP rates, from frankfurter.dev. No changes for the other countries.
@@ -224,6 +229,9 @@ The plugin uses no other external services, does no tracking and loads no remote
 * First release: USD base price for simple products and variations, official/MEP/blue rate from dolarapi.com, margin, rounding, change limit, scaled sale prices, preview, manual and automatic daily update, protection against bad data and clean uninstall.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+The preview table now fits on phones. No changes to prices or rates.
 
 = 1.4.0 =
 Adds the dollar rate for stores in Philippine pesos: if you already had the plugin, choose it and save. No changes for other currencies.
