@@ -530,6 +530,8 @@ final class Precios_Al_Dia_Admin {
 			echo '<p>' . esc_html( sprintf( __( 'Showing the first %d rows; changes are applied to all products.', 'piezalabs-usd-peso-price-updates' ), count( $report['rows'] ) ) ) . '</p>';
 		}
 
+		// En pantallas angostas se desliza la tabla, no la página. El tabindex permite deslizarla con el teclado.
+		echo '<div class="precios-al-dia-scroll" role="region" aria-labelledby="precios-al-dia-preview" tabindex="0" style="overflow-x:auto;max-width:100%;position:relative;">';
 		echo '<table class="widefat striped"><thead><tr>';
 		$headers = array(
 			__( 'Product', 'piezalabs-usd-peso-price-updates' ),
@@ -565,7 +567,7 @@ final class Precios_Al_Dia_Admin {
 			}
 			echo '</td></tr>';
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div>';
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="precios_al_dia_apply_preview" />';
